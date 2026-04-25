@@ -1,0 +1,7 @@
+# LunarLander needs Box2D extras.
+# On Colab you may also need: apt-get install swig (see README).
+gymnasium[box2d]>=0.29.0
+numpy>=1.24.0
+torch>=2.0.0
+matplotlib>=3.7.0
+
