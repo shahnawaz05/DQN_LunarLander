@@ -1,5 +1,5 @@
 """
-agent.py — DQN agent for LunarLander-v2
+agent.py — DQN agent for LunarLander-v3
 
 What this file contains (beginner-friendly):
 

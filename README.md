@@ -1,109 +1,62 @@
-# DQN on LunarLander-v3
+# DQN_LunarLander
 
-Deep Q-Network (**DQN (Deep Q-Network: Q-learning where \(Q(s,a)\) is approximated by a neural network)**) for the **LunarLander-v3** environment (Gymnasium + Box2D).
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-LunarLander is a harder control problem than CartPole:
-- **State** is 8-dimensional (continuous values)
-- **Actions** are 4 discrete engine controls
-- Rewards are more complex and episodes are longer
+Deep Q-Network written from scratch in PyTorch for Gymnasium's LunarLander-v3: an 8 dimensional continuous state, 4 engine actions, and a shaped reward that punishes crashes and fuel use. Compared with [Deep-QNetwork_Cartpole](https://github.com/shahnawaz05/Deep-QNetwork_Cartpole), it adds the pieces DQN needs on a harder task: a large replay buffer, running state normalisation and less frequent updates.
 
-## Environment
-
-- **State (8D)**: `x, y, vx, vy, angle, angular_velocity, left_leg_contact, right_leg_contact`
-- **Actions (4)**:
-  - `0`: do nothing
-  - `1`: fire left engine
-  - `2`: fire main engine
-  - `3`: fire right engine
-- **Reward (high level)**:
-  - positive for safe landing + being near the pad with low velocity
-  - negative for crashing
-  - small negative per step (encourages faster landing)
-
-## Method
-
-- **Neural network**: `8 → 128 → 128 → 4`
-- **Experience replay**: large buffer (100k) for sparse/noisy rewards
-- **Target network**: copied every N steps for stability
-- **State normalization**: running mean/std, so the network sees inputs on similar scales
-- **Training frequency**: update every 4 environment steps (common DQN trick for efficiency)
-
-## Install
-
-```bash
-pip install -r requirements.txt
-```
-
-Box2D notes:
-- On **Colab**, you may need:
-
-```bash
-sudo apt-get update -y
-sudo apt-get install -y swig
-pip install -r requirements.txt
-```
-
-## Run
-
-Train:
-
-```bash
-python train.py --episodes 2000
-```
-
-Evaluate (greedy argmax policy):
-
-```bash
-python evaluate.py --episodes 10
-```
-
-Record a demo video (writes MP4 to `results/`):
-
-```bash
-python evaluate.py --episodes 10 --record
-```
-
-## Outputs
-
-Training writes to `results/`:
-- `trained_model.pt`
-- `episode_rewards.json`
-- `learning_curve.png`
-- `success_rate.png`
-
-Evaluation (optional):
-- `landing_demo.mp4`
-
-## Measuring success
-
-Common practical checks:
-- **Learning curve** should trend upward (returns become positive and stable).
-- **Success rate** should approach 1.0 over a moving window.
-
-This implementation logs a simple **success proxy** based on final returns (good landings tend to end with large positive reward).
+![Episode return during training](results/learning_curve.png)
 
 ## Results
 
-From `results/episode_rewards.json`:
+One training run, stopped early once 95% of the last 200 episodes were landings.
 
-- **Environment**: `LunarLander-v3`  
-- **Episodes run**: **1,037** (early-stopped when success rate hit threshold)  
-- **Mean return (last 50 episodes)**: **254.5**  
-- **Best episode return**: **316.7**  
-- **Success rate (last 200 episodes, proxy)**: **0.95**  
+| Measure | Value |
+|---|:-:|
+| Episodes until the early stop | 1,037 |
+| 100 episode mean return reaches 200 ("solved") | episode 872 |
+| Mean return, last 100 episodes | 257.0 |
+| Best episode return | 316.7 |
+| Landing rate, last 200 episodes | 95% |
 
-Notes:
-- The “success” signal here is a practical proxy derived from episode reward dynamics in LunarLander (good landings typically end with high positive return). It’s useful for tracking progress during training.
-- In this run, the first time the 200-episode moving success rate reaches **0.95** is at the end of training (episode **1037**), which matches the early-stopping condition.
+An episode counts as a landing when its return is at least 200 or its final reward is at least 100 (the environment gives +100 for coming to rest). This is a proxy computed from rewards, not a check of the lander's position.
 
-## Plots
+![Landing rate over a 200 episode window](results/success_rate.png)
 
-After training:
+A recording of the trained policy is in [`results/landing_demo.mp4`](results/landing_demo.mp4).
 
-![Learning Curve](results/learning_curve.png)
-![Success Rate](results/success_rate.png)
+## Method
 
-## Demo
+- **Network** ([`agent.py`](agent.py)): MLP 8 → 128 → 128 → 4.
+- **Replay**: 100,000 transitions, minibatches of 64, one update every 4 environment steps.
+- **Targets**: a target network copied every 2,000 steps, γ = 0.99, MSE loss, Adam at 5e-4, gradient norm clipped at 10.
+- **Exploration**: ε greedy, decaying linearly from 1.0 to 0.01 over 1,000 episodes.
+- **Normalisation**: running mean and standard deviation of the state, saved with the model.
 
-- `results/landing_demo.mp4`
+## Running it
 
+```bash
+pip install -r requirements.txt    # Box2D may need swig: pip install swig, or apt-get install swig on Colab
+python train.py --episodes 2000    # stops early at a 95% landing rate
+python evaluate.py --episodes 10   # greedy evaluation, add --record to save an MP4
+```
+
+## Repository
+
+```
+agent.py        Q network, replay buffer, state normalisation, DQN update
+train.py        training loop with early stopping, metrics and plots
+evaluate.py     greedy evaluation and video recording
+results/        trained model, episode returns and landing flags, plots, demo video
+```
+
+## Limitations
+
+- A single seed.
+- Training stops at the landing threshold, so the result is the first policy that met it, not the best one this setup can reach.
+
+## License
+
+MIT
+
+Shah Nawaz Ali Asghar · shahnawazaliasghar@gmail.com

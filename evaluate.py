@@ -43,7 +43,7 @@ def evaluate(episodes: int = 10, record: bool = False, seed: int = 123) -> None:
 
     agent = load_agent(model_path, device=device)
 
-    env = gym.make("LunarLander-v2", render_mode="rgb_array" if record else None)
+    env = gym.make("LunarLander-v3", render_mode="rgb_array" if record else None)
     if record:
         env = gym.wrappers.RecordVideo(
             env,
@@ -102,7 +102,7 @@ def evaluate(episodes: int = 10, record: bool = False, seed: int = 123) -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Evaluate trained DQN on LunarLander-v2")
+    p = argparse.ArgumentParser(description="Evaluate trained DQN on LunarLander-v3")
     p.add_argument("--episodes", type=int, default=10)
     p.add_argument("--record", action="store_true", help="Record first 5 episodes to MP4")
     args = p.parse_args()

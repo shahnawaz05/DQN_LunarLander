@@ -1,9 +1,9 @@
 """
-train.py — Train DQN on LunarLander-v2
+train.py — Train DQN on LunarLander-v3
 
 What happens in this file (beginner-friendly):
 
-1) Create the environment "LunarLander-v2".
+1) Create the environment "LunarLander-v3".
 2) For each episode:
    - pick actions using epsilon-greedy (exploration rate ε decays over time)
    - store transitions (s, a, r, s', done) in replay buffer
@@ -63,7 +63,7 @@ def train(
     np.random.seed(seed)
     torch.manual_seed(seed)
 
-    env = gym.make("LunarLander-v2")
+    env = gym.make("LunarLander-v3")
     env.reset(seed=seed)
     env.action_space.seed(seed)
 
@@ -99,7 +99,7 @@ def train(
             obs = next_obs
 
         # Simple success heuristic:
-        # In LunarLander-v2, successful landings typically end with a large positive final reward,
+        # In LunarLander-v3, successful landings typically end with a large positive final reward,
         # while crashes end negative. This is not perfect, but it's a practical proxy.
         success = 1 if (total >= 200.0 or last_reward >= 100.0) else 0
 
@@ -131,7 +131,7 @@ def train(
 
     # Save metrics
     metrics = {
-        "env_id": "LunarLander-v2",
+        "env_id": "LunarLander-v3",
         "episodes_ran": len(episode_returns),
         "episode_returns": episode_returns,
         "episode_success": episode_success,
@@ -151,7 +151,7 @@ def train(
     plt.axhline(200, color="g", linestyle="--", label="Typical good-landing return (~200)")
     plt.xlabel("Episode")
     plt.ylabel("Return")
-    plt.title("DQN on LunarLander-v2")
+    plt.title("DQN on LunarLander-v3")
     plt.legend()
     plt.tight_layout()
     plt.savefig(RESULTS_DIR / "learning_curve.png", dpi=150)
@@ -168,7 +168,7 @@ def train(
     plt.ylim(0.0, 1.0)
     plt.xlabel("Episode")
     plt.ylabel("Success rate")
-    plt.title("Landing success rate (proxy) on LunarLander-v2")
+    plt.title("Landing success rate (proxy) on LunarLander-v3")
     plt.legend()
     plt.tight_layout()
     plt.savefig(RESULTS_DIR / "success_rate.png", dpi=150)
@@ -181,7 +181,7 @@ def train(
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Train DQN on LunarLander-v2")
+    p = argparse.ArgumentParser(description="Train DQN on LunarLander-v3")
     p.add_argument("--episodes", type=int, default=2000)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--early-stop-success-rate", type=float, default=0.95)
